@@ -11,6 +11,7 @@ UWeapon::UWeapon() {
 
 UMeleeWeapon::UMeleeWeapon() {
 	AttackConeHalfAngle = 30.0f; // 30 degrees
+	AttackHitDuration = 0.05f; // 50ms
 }
 
 URangedWeapon::URangedWeapon() {
@@ -18,6 +19,7 @@ URangedWeapon::URangedWeapon() {
 	DamageFalloffInitialThreshold = 5000.0f; // 50m
 	DamageFalloffCompleteThreshold = 15000.0f; // 150m
 	DamageFalloffMultiplier = 0.5f;
+	ProjectileRadius = 2.5f; // 2.5cm
 }
 
 UGun::UGun() {

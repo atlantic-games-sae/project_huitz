@@ -56,5 +56,8 @@ void ARoomController::OnRoomComplete() {
 		PlayerSpawnAfterRoomComplete->GetComponentLocation(),
 		PlayerSpawnAfterRoomComplete->GetComponentRotation().Yaw);
 	UHelperFunctions::GetCustomGameInstance(this)->SpawnPlayerCharacters();
+	for (AActor* ActorToTrigger : ActorsToTriggerAfterRoomComplete) {
+		IReactToTrigger::Execute_OnTrigger(ActorToTrigger);
+	}
 	Destroy();
 }

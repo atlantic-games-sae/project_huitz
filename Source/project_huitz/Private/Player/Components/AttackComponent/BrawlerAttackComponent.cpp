@@ -7,15 +7,16 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "Libraries/CollisionLibrary.h"
 
-void UBrawlerAttackComponent::GiveNewWeapon(TSubclassOf<UMeleeWeapon> MeleeWeapon, bool bShouldEquipWeapon) {
-	Super::GiveNewWeapon(MeleeWeapon, bShouldEquipWeapon);
-}
-
-bool UBrawlerAttackComponent::BeginAttack() {
-	if (!Super::BeginAttack()) return false;
-	EDrawDebugTrace::Type DrawDebugTrace = bDebugAttackTraces ? EDrawDebugTrace::ForDuration : EDrawDebugTrace::None;
-
+void UBrawlerAttackComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) {
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	
+	if (AttackDurationTimer <= 0.0f) return;
+	
+	AttackDurationTimer -= DeltaTime;
+	
 	if (UMeleeWeapon* AsMeleeWeapon = Cast<UMeleeWeapon>(ActiveWeapon)) {
+		EDrawDebugTrace::Type DrawDebugTrace = bDebugAttackTraces ? EDrawDebugTrace::ForDuration : EDrawDebugTrace::None;
+		
 		UCameraComponent* Camera = GetOwner()->GetComponentByClass<UCameraComponent>();
 		TArray<FHitResult> OutHits;
 		bool bHit = UCollisionLibrary::ConeTraceMulti(
@@ -24,13 +25,30 @@ bool UBrawlerAttackComponent::BeginAttack() {
 			UEngineTypes::ConvertToTraceType(ECC_Pawn), false,
 			{GetOwner()}, DrawDebugTrace, OutHits);
 
-		if (!bHit) return true;
+		if (!bHit) return;
 
 		for (FHitResult& OutHit : OutHits) {
 			if (ABaseEnemy* AsEnemy = Cast<ABaseEnemy>(OutHit.GetActor())) {
+				if (EnemiesAlreadyHitThisAttack.Contains(AsEnemy)) continue;
+				 
 				AsEnemy->TakeDamage(AsMeleeWeapon->DamagePerHit);
+				EnemiesAlreadyHitThisAttack.AddUnique(AsEnemy);
 			}
 		}
+	}
+}
+
+void UBrawlerAttackComponent::GiveNewWeapon(TSubclassOf<UMeleeWeapon> MeleeWeapon, bool bShouldEquipWeapon) {
+	Super::GiveNewWeapon(MeleeWeapon, bShouldEquipWeapon);
+}
+
+bool UBrawlerAttackComponent::BeginAttack() {
+	if (!Super::BeginAttack()) return false;
+	
+	EnemiesAlreadyHitThisAttack.Reset();
+	
+	if (UMeleeWeapon* AsMeleeWeapon = Cast<UMeleeWeapon>(ActiveWeapon)) {
+		AttackDurationTimer = AsMeleeWeapon->AttackHitDuration;
 	}
 
 	return true;

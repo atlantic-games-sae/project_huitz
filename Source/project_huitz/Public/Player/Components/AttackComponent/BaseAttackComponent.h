@@ -19,13 +19,16 @@ public:
 
 	virtual void BeginPlay() override;
 
-	UFUNCTION(BlueprintCallable, Category="Weapons")
+	UFUNCTION(BlueprintCallable, Category="Attack Component")
 	void EquipWeapon(int WeaponIndex);
 
-	virtual void OnPrimaryAttackInputDown();
-	virtual void OnPrimaryAttackInputReleased();
+	void OnPrimaryAttackInputDown();
+	void OnPrimaryAttackInputReleased();
+	
+	void OnSecondaryAttackInputDown();
+	void OnSecondaryAttackInputUp();
 
-	virtual void OnReloadInputDown();
+	void OnReloadInputDown();
 
 	FOnIntValueChangedSignature OnCurrentAmmoChangedDelegate;
 	FOnIntValueChangedSignature OnMaxAmmoChangedDelegate;
@@ -38,17 +41,17 @@ public:
 	
 	TArray<TSubclassOf<UWeapon>> GetOwnedWeapons() const { return OwnedWeapons; }
 	
-	UFUNCTION(BlueprintCallable, Category="Weapons")
+	UFUNCTION(BlueprintCallable, Category="Attack Component")
 	void GiveNewWeapon(TSubclassOf<UWeapon> NewWeapon, bool bShouldEquipWeapon);
 
 protected:
-	UPROPERTY(BlueprintReadOnly, Category="Weapons")
+	UPROPERTY(BlueprintReadOnly, Category="Attack Component")
 	TObjectPtr<UWeapon> ActiveWeapon;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Weapons")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Attack Component")
 	TArray<TSubclassOf<UWeapon>> OwnedWeapons;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Attack Component")
 	bool bDebugAttackTraces;
 
 	UFUNCTION(BlueprintImplementableEvent, DisplayName="OnPrimaryAttackInputDown")
@@ -65,6 +68,7 @@ protected:
 	void OnBeginAttack();
 
 	bool bIsPrimaryAttackInputHeld;
+	bool bIsSecondaryAttackInputHeld;
 
 	float ActiveCooldown = 0.0f;
 	float bIsReloading = false;

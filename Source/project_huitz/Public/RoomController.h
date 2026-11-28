@@ -27,11 +27,14 @@ public:
 	
 	virtual void OnTrigger_Implementation() override;
 
-	UPROPERTY(EditInstanceOnly, BlueprintReadOnly)
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Room Controller")
 	TArray<FWave> Waves;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<UArrowComponent> PlayerSpawnAfterRoomComplete;
+	
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category="Room Controller")
+	TSet<TObjectPtr<AActor>> ActorsToTriggerAfterRoomComplete;
 	
 	UFUNCTION()
 	void OnSpawnerAllEnemiesDestroyed();

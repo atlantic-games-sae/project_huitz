@@ -107,6 +107,9 @@ protected:
 
 	UPROPERTY(Category="Input", EditDefaultsOnly)
 	UInputAction* PauseGameAction;
+	
+	UPROPERTY(Category="Input", EditDefaultsOnly)
+	UInputAction* SecondaryAttackAction;
 
 	UPROPERTY(Category="Height", EditDefaultsOnly, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="Centimeters"))
 	float CharacterHeight;

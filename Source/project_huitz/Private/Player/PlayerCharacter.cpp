@@ -181,6 +181,9 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 		EnhancedInputComponent->BindAction(ReloadAction, ETriggerEvent::Started, MyAttackComponent, &UBaseAttackComponent::OnReloadInputDown);
 
 		EnhancedInputComponent->BindAction(PauseGameAction, ETriggerEvent::Started, GetCustomPlayerController()->PauseMenuComponent, &UPauseMenuComponent::PauseGame);
+		
+		EnhancedInputComponent->BindAction(SecondaryAttackAction, ETriggerEvent::Started, MyAttackComponent, &UBaseAttackComponent::OnSecondaryAttackInputDown);
+		EnhancedInputComponent->BindAction(SecondaryAttackAction, ETriggerEvent::Completed, MyAttackComponent, &UBaseAttackComponent::OnSecondaryAttackInputUp);
 	}
 }
 

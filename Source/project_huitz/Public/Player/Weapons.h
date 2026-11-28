@@ -42,6 +42,9 @@ public:
 	/** The angle away from the crosshair that the cone uses to spread outwards */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, ClampMax=90, UIMax=90, Units="Degrees"))
 	float AttackConeHalfAngle;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="Seconds"))
+	float AttackHitDuration;
 };
 
 UCLASS(Abstract)
@@ -74,6 +77,10 @@ public:
 	/** The 'worst-case' damage falloff multiplier, see DamageFalloff(Initial/Complete)Threshold for more info */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, ClampMax=1, UIMax=1))
 	float DamageFalloffMultiplier;
+	
+	/** How forgiving should the hit detection be? */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="Centimeters"))
+	float ProjectileRadius;
 };
 
 // UCLASS(Abstract, Blueprintable)

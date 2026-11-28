@@ -37,20 +37,6 @@ void UBaseAttackComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 		ActiveCooldown -= DeltaTime;
 		OnAttackCooldownUpdatedDelegate.Broadcast(ActiveCooldown / ActiveWeapon->AttackCooldown);
 	}
-
-	if (!IsValid(ActiveWeapon)) return;
-
-	if (ActiveCooldown <= 0.0f) {
-		if (UGun* AsGun = Cast<UGun>(ActiveWeapon)) {
-			if (bIsReloading) {
-				AsGun->AmmoRemainingInClip = AsGun->AmmoPerClip;
-				OnCurrentAmmoChangedDelegate.Broadcast(AsGun->AmmoRemainingInClip);
-				bIsReloading = false;
-			}
-
-			if (AsGun->bIsAutomatic && bIsPrimaryAttackInputHeld) BeginAttack();
-		}
-	}
 }
 
 void UBaseAttackComponent::GiveNewWeapon(TSubclassOf<UWeapon> NewWeapon, bool bShouldEquipWeapon) {
@@ -85,15 +71,24 @@ void UBaseAttackComponent::OnPrimaryAttackInputDown() {
 	if (!IsValid(ActiveWeapon) || ActiveCooldown > 0.0f) return;
 
 	if (UGun* AsGun = Cast<UGun>(ActiveWeapon)) {
-		if (AsGun->AmmoRemainingInClip > 0) BeginAttack();
-		else BeginReload();
-	} else BeginAttack();
+		if (AsGun->AmmoRemainingInClip <= 0) BeginReload();
+		else BeginAttack();
+	}
+	else BeginAttack();
 }
 
 void UBaseAttackComponent::OnPrimaryAttackInputReleased() {
 	OnPrimaryAttackInputReleased_Event();
 
 	bIsPrimaryAttackInputHeld = false;
+}
+
+void UBaseAttackComponent::OnSecondaryAttackInputDown() {
+	bIsSecondaryAttackInputHeld = true;
+}
+
+void UBaseAttackComponent::OnSecondaryAttackInputUp() {
+	bIsSecondaryAttackInputHeld = false;
 }
 
 void UBaseAttackComponent::OnReloadInputDown() {
