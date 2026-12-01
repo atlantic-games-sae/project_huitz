@@ -31,6 +31,10 @@ UCustomMovementComponent::UCustomMovementComponent(const FObjectInitializer& Obj
 	AirControlAcceleration = 1750.0f;
 
 	DefaultGravityScale = 1.0f;
+	
+	MaxHorizontalVelocity = 1750.0f;
+	
+	CoyoteJumpTimeSeconds = 0.05f; // 50ms
 
 	BrakingDeceleration = 5000.0f;
 	SlidingDeceleration = 450.0f;
@@ -43,6 +47,7 @@ UCustomMovementComponent::UCustomMovementComponent(const FObjectInitializer& Obj
 	WallJumpHorizontalKickStrength = 350.0f;
 	WallJumpPercentageJumpHeight = 1.0f;
 	WallJumpKeepPreviousVelocityPercentage = 0.5f;
+	WallJumpHorizontalSpeedBoostMultiplier = 1.25f;
 	WallJumpReducedAirControlTime = 0.05f;
 	WallJumpReducedAirControlPercentage = 0.5f;
 
@@ -90,6 +95,8 @@ void UCustomMovementComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 		
 		OnCurrentStaminaChangedDelegate.Broadcast(CurrentStamina);
 	}
+	
+	if (CoyoteJumpTimer > 0.0f) CoyoteJumpTimer -= DeltaTime;
 
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 }
@@ -147,7 +154,7 @@ void UCustomMovementComponent::SetMovementState_Implementation(EMovementState Ne
 
 			if (!HasSlideBoosted) {
 				MaxWalkSpeed = FMath::Clamp(MaxWalkSpeed + SlideBoost, 0.0f, WalkingSpeed + DashBoostVelocity);
-				Velocity = FVector(SlideDirection.X, SlideDirection.Y, 0) * FMath::Clamp(GetHorizontalVelocity().Length() + SlideBoost, 0.0, WalkingSpeed + DashBoostVelocity);
+				Velocity = FVector(SlideDirection.X, SlideDirection.Y, 0) * FMath::Clamp(GetHorizontalVelocity().Length() + SlideBoost, 0.0, MaxHorizontalVelocity);
 				HasSlideBoosted = true;
 				MARK_PROPERTY_DIRTY_FROM_NAME(UCustomMovementComponent, HasSlideBoosted, this);
 			}
@@ -195,6 +202,10 @@ void UCustomMovementComponent::OnMovementModeChanged(EMovementMode PreviousMovem
 		if (DesiredSlideState) SetMovementState(EMovementState::Slamming);
 		else SetMovementState(EMovementState::Falling);
 	}
+	
+	if (PreviousMovementMode == MOVE_Walking && MovementMode == MOVE_Falling && Velocity.Y <= 0.0f) {
+		CoyoteJumpTimer = CoyoteJumpTimeSeconds;
+	}
 }
 
 void UCustomMovementComponent::SetDesiredSlideState(bool value) {
@@ -228,10 +239,15 @@ bool UCustomMovementComponent::TryWallJump(float CapsuleHalfHeight, float Capsul
 		false, {}, EDrawDebugTrace::None, OutHit, true);
 	if (!bHit) return false;
 
-	FVector DistanceFromWallHit = GetOwner()->GetActorLocation() - OutHit.ImpactPoint;
-	FVector2D KickAwayFromWall = FVector2D(DistanceFromWallHit.X, DistanceFromWallHit.Y).GetSafeNormal() * WallJumpHorizontalKickStrength;
-	Velocity = FVector(Velocity.X * WallJumpKeepPreviousVelocityPercentage + KickAwayFromWall.X,
-		Velocity.Y * WallJumpKeepPreviousVelocityPercentage + KickAwayFromWall.Y,
+	FVector2D VectorFromWallToActor = FVector2D(GetOwner()->GetActorLocation()) - FVector2D(OutHit.ImpactPoint);
+	FVector2D KickAwayFromWall = VectorFromWallToActor.GetSafeNormal() * WallJumpHorizontalKickStrength;
+	
+	FVector2D NewHorizontalVelocity = (GetHorizontalVelocity() * WallJumpKeepPreviousVelocityPercentage + KickAwayFromWall) * WallJumpHorizontalSpeedBoostMultiplier;
+	FVector2D ClampedHorizontalVelocity = NewHorizontalVelocity.GetSafeNormal() * FMath::Clamp(NewHorizontalVelocity.Length(), 0.0f, MaxHorizontalVelocity);
+	
+	Velocity = FVector(
+		ClampedHorizontalVelocity.X,
+		ClampedHorizontalVelocity.Y,
 		JumpZVelocity * WallJumpPercentageJumpHeight);
 	if (GetOwnerRole() == ROLE_AutonomousProxy) SetVelocity_Server(Velocity);
 
@@ -247,6 +263,15 @@ EMovementState UCustomMovementComponent::GetMovementState() const {
 
 FVector2D UCustomMovementComponent::GetHorizontalVelocity() const {
 	return FVector2D(Velocity.X, Velocity.Y);
+}
+
+bool UCustomMovementComponent::PerformCoyoteJump() {
+	if (CoyoteJumpTimer > 0.0f && CustomMovementState == EMovementState::Falling) {
+		Velocity = FVector(Velocity.X, Velocity.Y, JumpZVelocity);
+		CoyoteJumpTimer = 0.0f;
+		return true;
+	}
+	return false;
 }
 
 void UCustomMovementComponent::PerformMovement(float DeltaTime) {

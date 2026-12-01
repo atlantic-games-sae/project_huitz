@@ -118,7 +118,7 @@ void APlayerCharacter::Move(const FInputActionValue& Value) {
 	const FRotator Rotation = Controller->GetControlRotation();
 	const FRotator YawRotation(0, Rotation.Yaw, 0);
 
-	const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);\
+	const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
 
 	const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
 
@@ -134,20 +134,18 @@ void APlayerCharacter::Look(const FInputActionValue& Value) {
 }
 
 void APlayerCharacter::Jump() {
-	EMovementState AllowedStates[] = {EMovementState::None, EMovementState::Walking, EMovementState::Sliding, EMovementState::Dashing};
-	bool bCanJump = false;
+	TArray AllowedStates = {
+		EMovementState::None,
+		EMovementState::Walking,
+		EMovementState::Sliding,
+		EMovementState::Dashing
+	};
 
-	EMovementState MovementState = MovementComponent->GetMovementState();
-
-	for (int i = 0; i < sizeof(AllowedStates); i++) {
-		if (MovementState == AllowedStates[i]) bCanJump = true;
-	}
-
-	if (bCanJump) {
+	if (AllowedStates.Contains(MovementComponent->GetMovementState())) {
 		Super::Jump();
 		MovementComponent->SetMovementState(EMovementState::Falling);
-	} else if (MovementState == EMovementState::Falling) {
-		if (!MovementComponent->TryWallJump(GetCapsuleComponent()->GetScaledCapsuleHalfHeight(), GetCapsuleComponent()->GetScaledCapsuleRadius()) && JumpCurrentCount < JumpMaxCount) {
+	} else if (MovementComponent->GetMovementState() == EMovementState::Falling) {
+		if (!MovementComponent->PerformCoyoteJump() && !MovementComponent->TryWallJump(GetCapsuleComponent()->GetScaledCapsuleHalfHeight(), GetCapsuleComponent()->GetScaledCapsuleRadius()) && JumpCurrentCount < JumpMaxCount) {
 			Super::Jump();
 			MovementComponent->SetMovementState(EMovementState::Falling);
 		}

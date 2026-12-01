@@ -41,61 +41,69 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-	UPROPERTY(Category="Custom Movement|General", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecond"))
+	UPROPERTY(Category="Custom Movement|General", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecond"))
 	float WalkingSpeed;
-	UPROPERTY(Category="Custom Movement|General", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
+	UPROPERTY(Category="Custom Movement|General", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
 	float WalkingAcceleration;
 
-	UPROPERTY(Category="Custom Movement|General", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
+	UPROPERTY(Category="Custom Movement|General", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
 	float AirControlAcceleration;
 
-	UPROPERTY(Category="Custom Movement|General", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0));
+	UPROPERTY(Category="Custom Movement|General", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0));
 	float DefaultGravityScale;
-
-	UPROPERTY(Category="Custom Movement|Stamina", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0))
+	
+	UPROPERTY(Category="Custom Movement|General", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecond"));
+	float MaxHorizontalVelocity;
+	
+	UPROPERTY(Category="Custom Movement|General", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="Seconds"));
+	float CoyoteJumpTimeSeconds;
+	
+	UPROPERTY(Category="Custom Movement|Stamina", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0))
 	int TotalStaminaPoints;
-	UPROPERTY(Category="Custom Movement|Stamina", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0))
+	UPROPERTY(Category="Custom Movement|Stamina", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0))
 	float StaminaRegenPerSecond;
 	UPROPERTY(Category="Custom Movement|Stamina", BlueprintReadOnly)
 	float CurrentStamina;
 
-	UPROPERTY(Category="Custom Movement|Sliding", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecond"))
+	UPROPERTY(Category="Custom Movement|Sliding", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecond"))
 	float SlideBoost;
-	UPROPERTY(Category="Custom Movement|Sliding", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
+	UPROPERTY(Category="Custom Movement|Sliding", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
 	float SlidingDeceleration;
-	UPROPERTY(Category="Custom Movement|Sliding", EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(Category="Custom Movement|Sliding", EditAnywhere, BlueprintReadOnly)
 	bool bSlideBoostChangesDirection;
 
-	UPROPERTY(Category="Custom Movement|Dashing", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, ClampMax=1, UIMax=1, Units="Seconds"))
+	UPROPERTY(Category="Custom Movement|Dashing", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, ClampMax=1, UIMax=1, Units="Seconds"))
 	float DashDuration;
-	UPROPERTY(Category="Custom Movement|Dashing", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecond"))
+	UPROPERTY(Category="Custom Movement|Dashing", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecond"))
 	float DashBoostVelocity;
 
-	UPROPERTY(Category="Custom Movement|Deceleration", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
+	UPROPERTY(Category="Custom Movement|Deceleration", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
 	float BrakingDeceleration;
-	UPROPERTY(Category="Custom Movement|Deceleration", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
+	UPROPERTY(Category="Custom Movement|Deceleration", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
 	float MinAirDeceleration;
-	UPROPERTY(Category="Custom Movement|Deceleration", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
+	UPROPERTY(Category="Custom Movement|Deceleration", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
 	float MaxAirDeceleration;
-	UPROPERTY(Category="Custom Movement|Deceleration", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
+	UPROPERTY(Category="Custom Movement|Deceleration", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
 	float MinGroundDeceleration;
-	UPROPERTY(Category="Custom Movement|Deceleration", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
+	UPROPERTY(Category="Custom Movement|Deceleration", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
 	float MaxGroundDeceleration;
 
-	UPROPERTY(Category="Custom Movement|Wall Jumping", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, Units="Centimeters"))
+	UPROPERTY(Category="Custom Movement|Wall Jumping", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="Centimeters"))
 	float WallJumpAllowedRange;
-	UPROPERTY(Category="Custom Movement|Wall Jumping", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecond"))
+	UPROPERTY(Category="Custom Movement|Wall Jumping", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecond"))
 	float WallJumpHorizontalKickStrength;
-	UPROPERTY(Category="Custom Movement|Wall Jumping", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, ClampMax=1, UIMax=1))
+	UPROPERTY(Category="Custom Movement|Wall Jumping", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, ClampMax=1, UIMax=1))
 	float WallJumpPercentageJumpHeight;
-	UPROPERTY(Category="Custom Movement|Wall Jumping", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, ClampMax=1, UIMax=1))
+	UPROPERTY(Category="Custom Movement|Wall Jumping", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, ClampMax=1, UIMax=1))
 	float WallJumpKeepPreviousVelocityPercentage;
-	UPROPERTY(Category="Custom Movement|Wall Jumping", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, ClampMax=1, UIMax=1))
+	UPROPERTY(Category="Custom Movement|Wall Jumping", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0))
+	float WallJumpHorizontalSpeedBoostMultiplier;
+	UPROPERTY(Category="Custom Movement|Wall Jumping", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="Seconds"))
 	float WallJumpReducedAirControlTime;
-	UPROPERTY(Category="Custom Movement|Wall Jumping", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=0, UIMin=0, ClampMax=1, UIMax=1))
+	UPROPERTY(Category="Custom Movement|Wall Jumping", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, ClampMax=1, UIMax=1))
 	float WallJumpReducedAirControlPercentage;
 
-	UPROPERTY(Category="Custom Movement|Ground Slam", EditAnywhere, BlueprintReadWrite, meta=(ClampMin=1, UIMin=1))
+	UPROPERTY(Category="Custom Movement|Ground Slam", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=1, UIMin=1))
 	float GroundSlamGravityMultiplier;
 
 	UFUNCTION(BlueprintPure, Category="Custom Movement")
@@ -115,6 +123,8 @@ public:
 	
 	FOnFloatValueChangedSignature OnCurrentStaminaChangedDelegate;
 	FOnIntValueChangedSignature OnMaxStaminaChangedDelegate;
+	
+	bool PerformCoyoteJump();
 
 protected:
 	virtual void PerformMovement(float DeltaTime) override;
@@ -188,4 +198,6 @@ private:
 
 	float ActiveDashTimer;
 	float ActiveWallJumpReducedAirControlTimer;
+	
+	float CoyoteJumpTimer;
 };
