@@ -9,6 +9,15 @@ UWeapon::UWeapon() {
 	AttackCooldown = 1.0f; // 1 second
 }
 
+USoundBase* UWeapon::GetAttackSound() {
+	if (AttackSounds.Num() == 0) return nullptr;
+	
+	if (AttackSounds.Num() == 1) return AttackSounds[0];
+	
+	int SoundIndex = FMath::RandRange(0, AttackSounds.Num() - 1);
+	return AttackSounds[SoundIndex];
+}
+
 UMeleeWeapon::UMeleeWeapon() {
 	AttackConeHalfAngle = 30.0f; // 30 degrees
 	AttackHitDuration = 0.05f; // 50ms

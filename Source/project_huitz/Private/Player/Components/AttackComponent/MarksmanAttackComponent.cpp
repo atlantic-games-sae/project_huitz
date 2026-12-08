@@ -47,7 +47,11 @@ void UMarksmanAttackComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 
 bool UMarksmanAttackComponent::BeginAttack() {
 	if (!Super::BeginAttack()) return false;
-
+	
+	UGameplayStatics::PlaySoundAtLocation(
+		this, ActiveWeapon->GetAttackSound(),
+		GetOwner()->GetActorLocation(), FRotator::ZeroRotator);
+	
 	EDrawDebugTrace::Type DrawDebugTrace = bDebugAttackTraces ? EDrawDebugTrace::ForDuration : EDrawDebugTrace::None;
 
 	if (UGun* AsGun = Cast<UGun>(ActiveWeapon)) {

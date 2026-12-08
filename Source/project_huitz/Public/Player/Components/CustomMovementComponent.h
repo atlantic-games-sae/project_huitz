@@ -76,6 +76,8 @@ public:
 	float DashDuration;
 	UPROPERTY(Category="Custom Movement|Dashing", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecond"))
 	float DashBoostVelocity;
+	UPROPERTY(Category="Custom Movement|Dashing", EditAnywhere, BlueprintReadOnly)
+	TArray<TObjectPtr<USoundBase>> DashSounds;
 
 	UPROPERTY(Category="Custom Movement|Deceleration", EditAnywhere, BlueprintReadOnly, meta=(ClampMin=0, UIMin=0, Units="CentimetersPerSecondSquared"))
 	float BrakingDeceleration;

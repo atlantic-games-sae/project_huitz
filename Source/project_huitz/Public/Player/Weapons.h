@@ -30,6 +30,12 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TObjectPtr<UStaticMesh> StaticMesh;
+	
+	USoundBase* GetAttackSound();
+	
+protected:
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	TArray<TObjectPtr<USoundBase>> AttackSounds;
 };
 
 UCLASS(Abstract, Blueprintable)

@@ -361,5 +361,14 @@ void UCustomMovementComponent::PerformDash(FVector2D InputDirection) {
 	ActiveDashDirection = UHelperFunctions::MovementInputToWorldSpace(InputDirection, GetOwner()->GetActorRotation().Yaw);
 	MARK_PROPERTY_DIRTY_FROM_NAME(UCustomMovementComponent, ActiveDashDirection, this);
 
+	if (DashSounds.Num() > 0) {
+		int SoundIndex;
+		if (DashSounds.Num() == 1) SoundIndex = 0;
+		else SoundIndex = FMath::RandRange(0, DashSounds.Num() - 1);
+		UGameplayStatics::PlaySoundAtLocation(
+			this, DashSounds[SoundIndex],
+			GetOwner()->GetActorLocation(), FRotator::ZeroRotator);
+	}
+	
 	SetMovementState(EMovementState::Dashing);
 }

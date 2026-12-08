@@ -4,6 +4,7 @@
 
 #include "Camera/CameraComponent.h"
 #include "Enemies/BaseEnemy.h"
+#include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Libraries/CollisionLibrary.h"
 
@@ -26,15 +27,25 @@ void UBrawlerAttackComponent::TickComponent(float DeltaTime, ELevelTick TickType
 			{GetOwner()}, DrawDebugTrace, OutHits);
 
 		if (!bHit) return;
+		
+		bool bShouldPlaySoundEffect = false;
 
 		for (FHitResult& OutHit : OutHits) {
 			if (ABaseEnemy* AsEnemy = Cast<ABaseEnemy>(OutHit.GetActor())) {
 				if (EnemiesAlreadyHitThisAttack.Contains(AsEnemy)) continue;
-				 
+				
+				bShouldPlaySoundEffect = true;
+				
 				AsEnemy->TakeDamage(AsMeleeWeapon->DamagePerHit);
 				EnemiesAlreadyHitThisAttack.AddUnique(AsEnemy);
 			}
 		}
+		
+		if (!bShouldPlaySoundEffect) return;
+		
+		UGameplayStatics::PlaySoundAtLocation(
+			this, ActiveWeapon->GetAttackSound(),
+			GetOwner()->GetActorLocation(), FRotator::ZeroRotator);
 	}
 }
 
